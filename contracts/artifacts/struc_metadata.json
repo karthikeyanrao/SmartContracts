@@ -1,0 +1,69 @@
+{
+	"compiler": {
+		"version": "0.8.30+commit.73712a01"
+	},
+	"language": "Solidity",
+	"output": {
+		"abi": [
+			{
+				"inputs": [
+					{
+						"internalType": "string",
+						"name": "_name",
+						"type": "string"
+					},
+					{
+						"internalType": "uint256",
+						"name": "_roll",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "_mob",
+						"type": "uint256"
+					}
+				],
+				"name": "create",
+				"outputs": [],
+				"stateMutability": "nonpayable",
+				"type": "function"
+			}
+		],
+		"devdoc": {
+			"kind": "dev",
+			"methods": {},
+			"version": 1
+		},
+		"userdoc": {
+			"kind": "user",
+			"methods": {},
+			"version": 1
+		}
+	},
+	"settings": {
+		"compilationTarget": {
+			"Beg.sol": "struc"
+		},
+		"evmVersion": "prague",
+		"libraries": {},
+		"metadata": {
+			"bytecodeHash": "ipfs"
+		},
+		"optimizer": {
+			"enabled": true,
+			"runs": 200
+		},
+		"remappings": []
+	},
+	"sources": {
+		"Beg.sol": {
+			"keccak256": "0x9757afc99e673a2babd1459f5f48220de96cec39e59e60534eebb93088bf856b",
+			"license": "MIT",
+			"urls": [
+				"bzz-raw://924cde9d3b21fa726f895137e7582452e2ee9da8537e6d27ab4fa1ec03254b65",
+				"dweb:/ipfs/QmQUAnw19SH9W967yA4uESu4VtkZ6aXHLET8a4vQJHUNrJ"
+			]
+		}
+	},
+	"version": 1
+}

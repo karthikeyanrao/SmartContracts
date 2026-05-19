@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APP Token (APT) — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            /* Premium Dark Cyan / Emerald Theme */
+            --bg:       #020617;
+            --surface:  #0f172a;
+            --card:     #1e293b;
+            --border:   #334155;
+            --accent:   #0ea5e9; /* Light Blue */
+            --accent2:  #10b981; /* Emerald */
+            --green:    #10b981;
+            --red:      #f43f5e;
+            --yellow:   #eab308;
+            --text:     #f8fafc;
+            --muted:    #94a3b8;
+            --glow:     rgba(14, 165, 233, 0.25);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 10% 20%, rgba(14, 165, 233, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+        }
+
+        /* ── Header ── */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 2.5rem;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(2, 6, 23, 0.85);
+        }
+        .logo {
+            display: flex; align-items: center; gap: .75rem;
+        }
+        .logo-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; font-weight: 700; color: #fff;
+            box-shadow: 0 0 16px var(--glow);
+        }
+        .logo-text { font-size: 1.1rem; font-weight: 600; }
+        .logo-sub  { font-size: .75rem; color: var(--muted); margin-top: 1px; }
+
+        #connectBtn {
+            display: flex; align-items: center; gap: .5rem;
+            padding: .55rem 1.2rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none; border-radius: 10px; color: #fff;
+            font-family: inherit; font-size: .85rem; font-weight: 600;
+            cursor: pointer; transition: all .2s;
+            box-shadow: 0 0 20px var(--glow);
+        }
+        #connectBtn:hover { transform: translateY(-1px); box-shadow: 0 0 28px var(--glow); }
+        #connectBtn.connected {
+            background: rgba(16,185,129,.15);
+            border: 1px solid rgba(16,185,129,.4);
+            color: var(--green);
+            box-shadow: none;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+        /* ── Main ── */
+        main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+        /* ── Stats row ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            transition: border-color .2s;
+        }
+        .stat-card:hover { border-color: var(--accent); }
+        .stat-label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .4rem; }
+        .stat-value { font-size: 1.4rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+        .stat-value.green { color: var(--green); }
+        .stat-value.accent { color: var(--accent); }
+        .stat-badge {
+            display: inline-flex; align-items: center; gap: .35rem;
+            font-size: .8rem; font-weight: 600; padding: .2rem .6rem;
+            border-radius: 20px; margin-top: .3rem;
+        }
+        .badge-yes { background: rgba(16,185,129,.15); color: var(--green); }
+        .badge-no  { background: rgba(244,63,94,.15);  color: var(--red); }
+
+        /* ── Section heading ── */
+        .section-title {
+            font-size: 1.1rem; font-weight: 600; color: var(--text);
+            text-transform: uppercase; letter-spacing: .08em;
+            margin: 2.5rem 0 1.2rem;
+            display: flex; align-items: center; gap: .75rem;
+        }
+        .section-title::after {
+            content: ''; flex: 1; height: 1px; background: var(--border);
+        }
+
+        /* ── Actions grid ── */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.2rem;
+        }
+        .action-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.4rem;
+            transition: border-color .2s, box-shadow .2s;
+            display: flex; flex-direction: column;
+        }
+        .action-card:hover { border-color: var(--accent); box-shadow: 0 0 20px rgba(14, 165, 233, 0.1); }
+        .action-title {
+            font-size: 1rem; font-weight: 600; margin-bottom: .4rem;
+            display: flex; align-items: center; gap: .5rem;
+        }
+        .action-desc { font-size: .8rem; color: var(--muted); margin-bottom: 1.2rem; }
+        .owner-badge {
+            font-size: .65rem; font-weight: 600; padding: .15rem .5rem;
+            background: rgba(234,179,8,.12); color: var(--yellow);
+            border-radius: 20px; border: 1px solid rgba(234,179,8,.25);
+        }
+
+        label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: .35rem; margin-top: .75rem; }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: .7rem .85rem;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .85rem;
+            outline: none;
+            transition: border-color .2s;
+        }
+        input:focus { border-color: var(--accent); }
+        input::placeholder { color: var(--border); }
+        
+        .input-group {
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        .btn {
+            width: 100%; margin-top: 1rem;
+            padding: .75rem 1rem;
+            border: none; border-radius: 9px;
+            font-family: inherit; font-size: .85rem; font-weight: 600;
+            cursor: pointer; transition: all .2s;
+            display: flex; align-items: center; justify-content: center; gap: .4rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff; box-shadow: 0 0 14px var(--glow);
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 22px var(--glow); }
+        .btn-green  { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.35); }
+        .btn-green:hover  { background: rgba(16,185,129,.25); }
+        .btn-red    { background: rgba(244,63,94,.15);   color: var(--red);   border: 1px solid rgba(244,63,94,.3); }
+        .btn-red:hover    { background: rgba(244,63,94,.25); }
+        .btn-ghost  { background: rgba(255,255,255,.05); color: var(--text);  border: 1px solid var(--border); }
+        .btn-ghost:hover  { background: rgba(255,255,255,.1); }
+        .btn:disabled { opacity: .45; cursor: not-allowed; transform: none !important; }
+
+        /* ── Logs Section ── */
+        .logs-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        .log-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .log-header {
+            padding: 1rem 1.5rem;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .log-content {
+            padding: 1rem;
+            height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .log-item {
+            padding: 0.75rem 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease;
+        }
+        .log-time {
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-bottom: 0.25rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .log-text {
+            color: var(--text);
+        }
+        .log-text strong {
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+        .log-text.mint { border-left: 3px solid var(--green); padding-left: 8px; }
+        .log-text.burn { border-left: 3px solid var(--red); padding-left: 8px; }
+        .log-text.transfer { border-left: 3px solid var(--accent); padding-left: 8px; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ── Toast ── */
+        #toast-wrap {
+            position: fixed; bottom: 1.5rem; right: 1.5rem;
+            display: flex; flex-direction: column; gap: .5rem; z-index: 999;
+        }
+        .toast {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: .8rem 1.1rem;
+            font-size: .82rem;
+            max-width: 360px;
+            display: flex; align-items: flex-start; gap: .6rem;
+            animation: slideIn .2s ease;
+            box-shadow: 0 8px 30px rgba(0,0,0,.4);
+        }
+        .toast.success { border-color: rgba(16,185,129,.4); }
+        .toast.error   { border-color: rgba(244,63,94,.4); }
+        .toast.info    { border-color: rgba(14,165,233,.4); }
+        .toast-icon { font-size: 1.1rem; flex-shrink: 0; }
+        .toast-body { flex: 1; }
+        .toast-title { font-weight: 600; margin-bottom: .2rem; }
+        .toast-msg   { color: var(--muted); word-break: break-all; }
+        .toast-link  { color: var(--accent); text-decoration: none; font-size: .75rem; }
+        .toast-link:hover { text-decoration: underline; }
+        @keyframes slideIn { from { opacity:0; transform: translateX(30px); } to { opacity:1; transform:none; } }
+
+        /* ── Spinner ── */
+        .spinner {
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Connect notice ── */
+        #connectNotice {
+            text-align: center; padding: 4rem 1rem; color: var(--muted);
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; margin-top: 2rem;
+        }
+        #connectNotice .big { font-size: 3rem; margin-bottom: 1rem; }
+        #connectNotice p { font-size: .95rem; margin-bottom: 1.5rem; line-height: 1.5; }
+        #connectNotice a { color: var(--accent); text-decoration: none; font-weight: 500; }
+        #connectNotice a:hover { text-decoration: underline; }
+
+        /* ── Wallet strip ── */
+        #walletStrip {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: .9rem 1.25rem;
+            display: flex; align-items: center; gap: .75rem;
+            margin-bottom: 1.5rem; font-size: .85rem;
+        }
+        #walletStrip .addr { font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+        #walletStrip .network-badge {
+            margin-left: auto;
+            background: rgba(14,165,233,.12); color: var(--accent);
+            border: 1px solid rgba(14,165,233,.3);
+            border-radius: 20px; padding: .2rem .65rem; font-size: .75rem; font-weight: 600;
+        }
+        .wrong-network { color: var(--red) !important; background: rgba(244,63,94,.1) !important; border-color: rgba(244,63,94,.3) !important; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--surface); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+        @media (max-width: 768px) {
+            .logs-container { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            header { padding: 1rem 1.2rem; }
+            main   { padding: 1.5rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">A</div>
+        <div>
+            <div class="logo-text">APP Token</div>
+            <div class="logo-sub">APT · Sepolia Testnet</div>
+        </div>
+    </div>
+    <button id="connectBtn" onclick="connectWallet()">
+        <span class="dot"></span> Connect Wallet
+    </button>
+</header>
+
+<main>
+    <!-- Not connected -->
+    <div id="connectNotice">
+        <div class="big">🦊</div>
+        <p>Connect your MetaMask wallet to interact with the <strong>APP Token</strong> contract on Sepolia.<br/>
+           If you don't have MetaMask installed, <a href="https://metamask.io/download/" target="_blank">download it here</a>.</p>
+        <button class="btn btn-primary" style="width:auto;padding:.7rem 2rem;margin:0 auto;" onclick="connectWallet()">
+            Connect MetaMask
+        </button>
+    </div>
+
+    <!-- Connected UI (hidden until wallet connects) -->
+    <div id="appUI" style="display:none;">
+
+        <!-- Wallet strip -->
+        <div id="walletStrip">
+            <span>🔗</span>
+            <span class="addr" id="walletAddr">—</span>
+            <span class="network-badge" id="networkBadge">Sepolia</span>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Token Name</div>
+                <div class="stat-value accent" id="statName">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Symbol</div>
+                <div class="stat-value accent" id="statSymbol">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Supply</div>
+                <div class="stat-value" id="statSupply">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Your Balance</div>
+                <div class="stat-value green" id="statBalance">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Whitelisted</div>
+                <div id="statWhitelist">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Contract</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent);margin-top:.3rem;word-break:break-all;">
+                    <a id="contractLink" href="#" target="_blank" style="color:inherit;text-decoration:none;">Loading...</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Read section -->
+        <div class="section-title">🔍 Query Info</div>
+        <div class="actions-grid">
+
+            <!-- Balance Of -->
+            <div class="action-card">
+                <div class="action-title">💰 Check Balance</div>
+                <div class="action-desc">Get the APT token balance of any address.</div>
+                <div class="input-group">
+                    <label>Wallet Address</label>
+                    <input type="text" id="balAddr" placeholder="0x..." />
+                </div>
+                <button class="btn btn-ghost" onclick="checkBalance()">Check Balance</button>
+                <div id="balResult" style="margin-top:.75rem;font-family:'JetBrains Mono',monospace;font-size:.9rem;color:var(--green);display:none;"></div>
+            </div>
+
+            <!-- Whitelist Check -->
+            <div class="action-card">
+                <div class="action-title">🔐 Check Whitelist</div>
+                <div class="action-desc">Check if an address is whitelisted to transfer tokens.</div>
+                <div class="input-group">
+                    <label>Wallet Address</label>
+                    <input type="text" id="wlCheckAddr" placeholder="0x..." />
+                </div>
+                <button class="btn btn-ghost" onclick="checkWhitelist()">Check Status</button>
+                <div id="wlCheckResult" style="margin-top:.75rem;display:none;"></div>
+            </div>
+
+            <!-- Allowance Check -->
+            <div class="action-card">
+                <div class="action-title">🤝 Check Allowance</div>
+                <div class="action-desc">Check how much APT a spender is allowed to spend on behalf of an owner.</div>
+                <div class="input-group">
+                    <label>Owner Address</label>
+                    <input type="text" id="allowanceOwner" placeholder="0x..." />
+                    <label>Spender Address</label>
+                    <input type="text" id="allowanceSpender" placeholder="0x..." />
+                </div>
+                <button class="btn btn-ghost" onclick="checkAllowance()">Check Allowance</button>
+                <div id="allowanceResult" style="margin-top:.75rem;font-family:'JetBrains Mono',monospace;font-size:.9rem;color:var(--accent);display:none;"></div>
+            </div>
+
+        </div>
+
+        <!-- Write section -->
+        <div class="section-title">✍️ Core Functions</div>
+        <div class="actions-grid">
+
+            <!-- Transfer -->
+            <div class="action-card">
+                <div class="action-title">📤 Transfer</div>
+                <div class="action-desc">Send APT to another address. <em>Your address must be whitelisted.</em></div>
+                <div class="input-group">
+                    <label>Recipient Address (to)</label>
+                    <input type="text" id="transferTo" placeholder="0x..." />
+                    <label>Amount (APT)</label>
+                    <input type="number" id="transferAmt" placeholder="e.g. 10" min="0" step="any" />
+                </div>
+                <button class="btn btn-primary" id="transferBtn" onclick="transferTokens()">Transfer</button>
+            </div>
+
+            <!-- Approve -->
+            <div class="action-card">
+                <div class="action-title">👍 Approve</div>
+                <div class="action-desc">Allow another address to spend your tokens via TransferFrom.</div>
+                <div class="input-group">
+                    <label>Spender Address</label>
+                    <input type="text" id="approveSpender" placeholder="0x..." />
+                    <label>Amount (APT)</label>
+                    <input type="number" id="approveAmt" placeholder="e.g. 50" min="0" step="any" />
+                </div>
+                <button class="btn btn-primary" id="approveBtn" onclick="approveTokens()">Approve</button>
+            </div>
+
+            <!-- TransferFrom -->
+            <div class="action-card">
+                <div class="action-title">🔀 Transfer From</div>
+                <div class="action-desc">Send tokens on behalf of another address (requires allowance).</div>
+                <div class="input-group">
+                    <label>From Address</label>
+                    <input type="text" id="transferFromAddr" placeholder="0x..." />
+                    <label>To Address</label>
+                    <input type="text" id="transferFromTo" placeholder="0x..." />
+                    <label>Amount (APT)</label>
+                    <input type="number" id="transferFromAmt" placeholder="e.g. 10" min="0" step="any" />
+                </div>
+                <button class="btn btn-primary" id="transferFromBtn" onclick="transferFromTokens()">Transfer From</button>
+            </div>
+            
+            <!-- Burn -->
+            <div class="action-card">
+                <div class="action-title">🔥 Burn Tokens</div>
+                <div class="action-desc">Destroy your own tokens, reducing total supply.</div>
+                <div class="input-group">
+                    <label>Amount (APT)</label>
+                    <input type="number" id="burnAmt" placeholder="e.g. 5" min="0" step="any" />
+                </div>
+                <button class="btn btn-red" id="burnBtn" onclick="burnTokens()">Burn</button>
+            </div>
+
+            <!-- Mint -->
+            <div class="action-card">
+                <div class="action-title">⛏️ Mint Tokens <span class="owner-badge">Owner Only</span></div>
+                <div class="action-desc">Create new APT tokens and send them to an address.</div>
+                <div class="input-group">
+                    <label>Recipient Address</label>
+                    <input type="text" id="mintTo" placeholder="0x..." />
+                    <label>Amount (APT)</label>
+                    <input type="number" id="mintAmt" placeholder="e.g. 100" min="0" step="any" />
+                </div>
+                <button class="btn btn-green" id="mintBtn" onclick="mintTokens()">Mint</button>
+            </div>
+
+            <!-- Whitelist Management -->
+            <div class="action-card">
+                <div class="action-title">⚙️ Manage Whitelist <span class="owner-badge">Owner Only</span></div>
+                <div class="action-desc">Add or remove an address from the whitelist.</div>
+                <div class="input-group">
+                    <label>Target Address</label>
+                    <input type="text" id="manageWlAddr" placeholder="0x..." />
+                </div>
+                <div style="display:flex; gap:0.5rem;">
+                    <button class="btn btn-green" id="addWlBtn" onclick="addToWhitelist()">Add</button>
+                    <button class="btn btn-red" id="removeWlBtn" onclick="removeFromWhitelist()">Remove</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Logs section -->
+        <div class="section-title">📜 On-Chain Activity</div>
+        <div class="logs-container">
+            <!-- Raw Event Log -->
+            <div class="log-panel">
+                <div class="log-header">
+                    <span>Raw Event Logs</span>
+                    <button class="btn btn-ghost" style="width:auto; padding:0.3rem 0.6rem; margin:0; font-size:0.75rem;" onclick="fetchEvents()">Refresh</button>
+                </div>
+                <div class="log-content" id="rawLogContent">
+                    <div style="color:var(--muted); text-align:center; margin-top:2rem;">Fetching events...</div>
+                </div>
+            </div>
+
+            <!-- Human Readable Action Log -->
+            <div class="log-panel">
+                <div class="log-header">
+                    <span>Action History</span>
+                </div>
+                <div class="log-content" id="actionLogContent">
+                    <div style="color:var(--muted); text-align:center; margin-top:2rem;">Waiting for data...</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<div id="toast-wrap"></div>
+
+<!-- ethers.js v6 via CDN -->
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+<script>
+    // ── Config ──────────────────────────────────────────────
+    const CONTRACT_ADDRESS = "0x2adFb46bF8C4cA9e84AF4234B7C02F102a5Ba90d";
+    const SEPOLIA_CHAIN_ID = "0xaa36a7"; // 11155111
+    const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+    const ABI = [
+        "function name() view returns (string)",
+        "function symbol() view returns (string)",
+        "function decimals() view returns (uint8)",
+        "function totalSupply() view returns (uint256)",
+        "function balanceOf(address) view returns (uint256)",
+        "function whitelist(address) view returns (bool)",
+        "function allowance(address owner, address spender) view returns (uint256)",
+        
+        "function transfer(address to, uint256 amount) returns (bool)",
+        "function transferFrom(address from, address to, uint256 amount) returns (bool)",
+        "function approve(address spender, uint256 amount) returns (bool)",
+        "function mint(address to, uint256 amount)",
+        "function burn(uint256 amount)",
+        "function addWhitelist(address user)",
+        "function removeWhitelist(address user)",
+        
+        "event Transfer(address indexed from, address indexed to, uint256 value)",
+        "event Approval(address indexed owner, address indexed spender, uint256 value)"
+    ];
+
+    // ── State ────────────────────────────────────────────────
+    let provider, signer, contract, userAddress;
+
+    // ── Connect ──────────────────────────────────────────────
+    async function connectWallet() {
+        if (!window.ethereum) {
+            toast("error", "MetaMask Not Found", "Please install the MetaMask extension in your browser.");
+            return;
+        }
+        
+        // If already connected, clicking the button triggers account selection modal
+        if (userAddress) {
+            try {
+                await window.ethereum.request({
+                    method: "wallet_requestPermissions",
+                    params: [{ eth_accounts: {} }]
+                });
+                return;
+            } catch (e) {
+                toast("error", "Switch Failed", e.message);
+                return;
+            }
+        }
+
+        try {
+            const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+            userAddress = accounts[0];
+            provider = new ethers.BrowserProvider(window.ethereum);
+            signer   = await provider.getSigner(userAddress);
+            contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+
+            await checkNetwork();
+            await loadUI();
+            
+            document.getElementById("connectNotice").style.display = "none";
+            document.getElementById("appUI").style.display = "block";
+
+            const btn = document.getElementById("connectBtn");
+            btn.classList.add("connected");
+            btn.innerHTML = `<span class="dot"></span> ${shortAddr(userAddress)}`;
+
+            // listen for account / chain changes
+            window.ethereum.on("accountsChanged", async (accounts) => {
+                if (accounts.length === 0) return location.reload();
+                
+                userAddress = accounts[0];
+                provider = new ethers.BrowserProvider(window.ethereum);
+                signer = await provider.getSigner(userAddress);
+                contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+                
+                const btn = document.getElementById("connectBtn");
+                btn.innerHTML = `<span class="dot"></span> ${shortAddr(userAddress)}`;
+                
+                await loadUI();
+                toast("info", "Wallet Switched", `Now connected as ${shortAddr(userAddress)}`);
+            });
+            window.ethereum.on("chainChanged",    () => location.reload());
+            
+            // Setup live event listeners
+            setupEventListeners();
+            // Fetch past events
+            fetchEvents();
+
+        } catch (e) {
+            toast("error", "Connection Failed", e.message);
+        }
+    }
+
+    async function checkNetwork() {
+        const chainId = await window.ethereum.request({ method: "eth_chainId" });
+        const badge = document.getElementById("networkBadge");
+        if (chainId !== SEPOLIA_CHAIN_ID) {
+            badge.textContent = "⚠️ Wrong Network";
+            badge.classList.add("wrong-network");
+            toast("error", "Wrong Network", "Please switch MetaMask to Sepolia testnet.");
+        } else {
+            badge.textContent = "✅ Sepolia";
+        }
+    }
+
+    async function loadUI() {
+        try {
+            // First check if contract code exists at the address
+            const code = await provider.getCode(CONTRACT_ADDRESS);
+            if (code === "0x") {
+                toast("error", "Contract Not Found", 
+                    `No contract at ${shortAddr(CONTRACT_ADDRESS)} on this network. Please redeploy and update the address.`);
+                document.getElementById("walletAddr").textContent = userAddress;
+                document.getElementById("statName").textContent   = "⚠️ Not Found";
+                document.getElementById("statSupply").textContent = "—";
+                document.getElementById("statBalance").textContent= "—";
+                return;
+            }
+
+            const [name, symbol, supply, balance, isWl] = await Promise.all([
+                contract.name(),
+                contract.symbol(),
+                contract.totalSupply(),
+                contract.balanceOf(userAddress),
+                contract.whitelist(userAddress)
+            ]);
+            document.getElementById("walletAddr").textContent = userAddress;
+            document.getElementById("statName").textContent   = name;
+            document.getElementById("statSymbol").textContent = symbol;
+            document.getElementById("statSupply").textContent = fmt(supply) + " APT";
+            document.getElementById("statBalance").textContent= fmt(balance) + " APT";
+
+            const contractLink = document.getElementById("contractLink");
+            if (contractLink) {
+                contractLink.href = `https://sepolia.etherscan.io/address/${CONTRACT_ADDRESS}`;
+                contractLink.textContent = `${shortAddr(CONTRACT_ADDRESS)} ↗`;
+            }
+
+            const wlEl = document.getElementById("statWhitelist");
+            wlEl.innerHTML = isWl
+                ? `<span class="stat-badge badge-yes">✔ Whitelisted</span>`
+                : `<span class="stat-badge badge-no">✘ Not Whitelisted</span>`;
+
+            // pre-fill read fields with user's address
+            document.getElementById("balAddr").value    = userAddress;
+            document.getElementById("wlCheckAddr").value = userAddress;
+            document.getElementById("allowanceOwner").value = userAddress;
+        } catch (e) {
+            console.error(e);
+            toast("error", "Load Error", e?.shortMessage || e.message);
+        }
+    }
+
+    // ── Read functions ───────────────────────────────────────
+    async function checkBalance() {
+        const addr = document.getElementById("balAddr").value.trim();
+        if (!addr) return toast("error", "Missing Input", "Enter an address.");
+        try {
+            const bal = await contract.balanceOf(addr);
+            const el = document.getElementById("balResult");
+            el.textContent = fmt(bal) + " APT";
+            el.style.display = "block";
+        } catch (e) { toast("error", "Error", e.message); }
+    }
+
+    async function checkWhitelist() {
+        const addr = document.getElementById("wlCheckAddr").value.trim();
+        if (!addr) return toast("error", "Missing Input", "Enter an address.");
+        try {
+            const status = await contract.whitelist(addr);
+            const el = document.getElementById("wlCheckResult");
+            el.innerHTML = status
+                ? `<span class="stat-badge badge-yes">✔ Whitelisted</span>`
+                : `<span class="stat-badge badge-no">✘ Not Whitelisted</span>`;
+            el.style.display = "block";
+        } catch (e) { toast("error", "Error", e.message); }
+    }
+    
+    async function checkAllowance() {
+        const owner = document.getElementById("allowanceOwner").value.trim();
+        const spender = document.getElementById("allowanceSpender").value.trim();
+        if (!owner || !spender) return toast("error", "Missing Input", "Enter both addresses.");
+        try {
+            const allow = await contract.allowance(owner, spender);
+            const el = document.getElementById("allowanceResult");
+            el.textContent = fmt(allow) + " APT Allowed";
+            el.style.display = "block";
+        } catch (e) { toast("error", "Error", e.message); }
+    }
+
+    // ── Write functions ──────────────────────────────────────
+    async function transferTokens() {
+        const to  = document.getElementById("transferTo").value.trim();
+        const amt = document.getElementById("transferAmt").value.trim();
+        if (!to || !amt) return toast("error", "Missing Input", "Fill all fields.");
+        await execTx("transferBtn", "Transfer", () =>
+            contract.transfer(to, ethers.parseEther(amt))
+        );
+    }
+    
+    async function approveTokens() {
+        const spender  = document.getElementById("approveSpender").value.trim();
+        const amt = document.getElementById("approveAmt").value.trim();
+        if (!spender || !amt) return toast("error", "Missing Input", "Fill all fields.");
+        await execTx("approveBtn", "Approve", () =>
+            contract.approve(spender, ethers.parseEther(amt))
+        );
+    }
+    
+    async function transferFromTokens() {
+        const fromAddr  = document.getElementById("transferFromAddr").value.trim();
+        const toAddr  = document.getElementById("transferFromTo").value.trim();
+        const amt = document.getElementById("transferFromAmt").value.trim();
+        if (!fromAddr || !toAddr || !amt) return toast("error", "Missing Input", "Fill all fields.");
+        await execTx("transferFromBtn", "TransferFrom", () =>
+            contract.transferFrom(fromAddr, toAddr, ethers.parseEther(amt))
+        );
+    }
+
+    async function mintTokens() {
+        const to  = document.getElementById("mintTo").value.trim();
+        const amt = document.getElementById("mintAmt").value.trim();
+        if (!to || !amt) return toast("error", "Missing Input", "Fill all fields.");
+        await execTx("mintBtn", "Mint", () =>
+            contract.mint(to, ethers.parseEther(amt))
+        );
+    }
+    
+    async function burnTokens() {
+        const amt = document.getElementById("burnAmt").value.trim();
+        if (!amt) return toast("error", "Missing Input", "Enter an amount.");
+        await execTx("burnBtn", "Burn", () =>
+            contract.burn(ethers.parseEther(amt))
+        );
+    }
+
+    async function addToWhitelist() {
+        const addr = document.getElementById("manageWlAddr").value.trim();
+        if (!addr) return toast("error", "Missing Input", "Enter an address.");
+        await execTx("addWlBtn", "Add Whitelist", () =>
+            contract.addWhitelist(addr)
+        );
+    }
+
+    async function removeFromWhitelist() {
+        const addr = document.getElementById("manageWlAddr").value.trim();
+        if (!addr) return toast("error", "Missing Input", "Enter an address.");
+        await execTx("removeWlBtn", "Remove Whitelist", () =>
+            contract.removeWhitelist(addr)
+        );
+    }
+
+    // ── TX helper ───────────────────────────────────────────
+    async function execTx(btnId, label, txFn) {
+        const btn = document.getElementById(btnId);
+        const origHTML = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<div class="spinner"></div> Waiting...`;
+        try {
+            toast("info", `${label} Submitted`, "Please confirm in MetaMask…");
+            const tx = await txFn();
+            btn.innerHTML = `<div class="spinner"></div> Mining…`;
+            const receipt = await tx.wait();
+            toast("success", `${label} Confirmed! ✓`,
+                `<a class="toast-link" href="https://sepolia.etherscan.io/tx/${receipt.hash}" target="_blank">View on Etherscan ↗</a>`
+            );
+            await loadUI(); // refresh stats
+            setTimeout(fetchEvents, 3000); // refresh logs after 3s to let subgraph catch up
+        } catch (e) {
+            const msg = e?.reason || e?.shortMessage || e.message;
+            toast("error", `${label} Failed`, msg);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = origHTML;
+        }
+    }
+    
+    // ── Events & Logs ───────────────────────────────────────
+    
+    function setupEventListeners() {
+        // Listen to new transfers
+        contract.on("Transfer", (from, to, value, event) => {
+            appendLog(event, from, to, value, "Transfer");
+        });
+        contract.on("Approval", (owner, spender, value, event) => {
+            appendLog(event, owner, spender, value, "Approval");
+        });
+    }
+
+    async function fetchEvents() {
+        try {
+            document.getElementById("rawLogContent").innerHTML = '<div style="color:var(--muted); text-align:center; margin-top:2rem;">Fetching...</div>';
+            document.getElementById("actionLogContent").innerHTML = '<div style="color:var(--muted); text-align:center; margin-top:2rem;">Fetching...</div>';
+            
+            // Get past 10,000 blocks (or however many your provider allows)
+            const currentBlock = await provider.getBlockNumber();
+            const fromBlock = Math.max(0, currentBlock - 50000);
+            
+            const transferFilter = contract.filters.Transfer();
+            const approvalFilter = contract.filters.Approval();
+            
+            const [transfers, approvals] = await Promise.all([
+                contract.queryFilter(transferFilter, fromBlock, 'latest'),
+                contract.queryFilter(approvalFilter, fromBlock, 'latest')
+            ]);
+            
+            // Combine and sort by block/logIndex descending (newest first)
+            const allEvents = [...transfers, ...approvals].sort((a, b) => {
+                if(b.blockNumber !== a.blockNumber) return b.blockNumber - a.blockNumber;
+                return b.index - a.index;
+            });
+            
+            document.getElementById("rawLogContent").innerHTML = "";
+            document.getElementById("actionLogContent").innerHTML = "";
+            
+            if (allEvents.length === 0) {
+                document.getElementById("rawLogContent").innerHTML = '<div style="color:var(--muted); text-align:center; margin-top:2rem;">No recent events.</div>';
+                document.getElementById("actionLogContent").innerHTML = '<div style="color:var(--muted); text-align:center; margin-top:2rem;">No recent actions.</div>';
+                return;
+            }
+            
+            for (const event of allEvents) {
+                const isTransfer = event.fragment && event.fragment.name === 'Transfer';
+                const eventName = isTransfer ? 'Transfer' : 'Approval';
+                appendLog(event, event.args[0], event.args[1], event.args[2], eventName, false);
+            }
+        } catch (e) {
+            console.error("Event fetch error:", e);
+            document.getElementById("rawLogContent").innerHTML = `<div style="color:var(--red); text-align:center; margin-top:2rem;">Failed to fetch events</div>`;
+        }
+    }
+    
+    function appendLog(event, arg0, arg1, value, type, prepend = true) {
+        const rawContainer = document.getElementById("rawLogContent");
+        const actionContainer = document.getElementById("actionLogContent");
+        
+        // Remove "Fetching..." dummy elements if they exist
+        if(rawContainer.firstElementChild && rawContainer.firstElementChild.innerText.includes("Fetching")) rawContainer.innerHTML = "";
+        if(actionContainer.firstElementChild && actionContainer.firstElementChild.innerText.includes("Fetching")) actionContainer.innerHTML = "";
+        
+        const txHash = event.transactionHash ? shortAddr(event.transactionHash) : "Live Tx";
+        const amt = fmt(value);
+        
+        // --- 1. Raw Log ---
+        const rawItem = document.createElement("div");
+        rawItem.className = "log-item";
+        rawItem.innerHTML = `
+            <div class="log-time">Block ${event.blockNumber || 'Pending'} | Tx: ${txHash}</div>
+            <div class="log-text">
+                <span style="color:var(--accent)">${type}</span>(<br/>
+                &nbsp;&nbsp;${shortAddr(arg0)},<br/>
+                &nbsp;&nbsp;${shortAddr(arg1)},<br/>
+                &nbsp;&nbsp;${amt} APT<br/>
+                )
+            </div>
+        `;
+        
+        // --- 2. Action Log (Human Readable) ---
+        const actionItem = document.createElement("div");
+        actionItem.className = "log-item";
+        let actionHTML = `<div class="log-time">Tx: ${txHash}</div>`;
+        
+        if (type === "Transfer") {
+            const from = arg0;
+            const to = arg1;
+            
+            if (from === ZERO_ADDRESS) {
+                // Mint
+                actionHTML += `<div class="log-text mint"><strong>Minted</strong> ${amt} APT to <strong>${shortAddr(to)}</strong>.</div>`;
+            } else if (to === ZERO_ADDRESS) {
+                // Burn
+                actionHTML += `<div class="log-text burn"><strong>Burned</strong> ${amt} APT from <strong>${shortAddr(from)}</strong>.</div>`;
+            } else {
+                // Normal Transfer
+                actionHTML += `<div class="log-text transfer"><strong>Transferred</strong> ${amt} APT from <strong>${shortAddr(from)}</strong> to <strong>${shortAddr(to)}</strong>.</div>`;
+            }
+        } else if (type === "Approval") {
+            const owner = arg0;
+            const spender = arg1;
+            actionHTML += `<div class="log-text"><strong>${shortAddr(owner)}</strong> approved <strong>${shortAddr(spender)}</strong> to spend ${amt} APT.</div>`;
+        }
+        actionItem.innerHTML = actionHTML;
+        
+        if (prepend) {
+            rawContainer.prepend(rawItem);
+            actionContainer.prepend(actionItem);
+        } else {
+            rawContainer.appendChild(rawItem);
+            actionContainer.appendChild(actionItem);
+        }
+    }
+
+    // ── Formatting Helpers ──────────────────────────────────
+    function fmt(bn) {
+        if (!bn) return "0";
+        return parseFloat(ethers.formatEther(bn)).toLocaleString(undefined, { maximumFractionDigits: 4 });
+    }
+    function shortAddr(a) { 
+        if (!a) return "";
+        return a.slice(0,6) + "…" + a.slice(-4); 
+    }
+
+    let toastTimer = {};
+    function toast(type, title, msg) {
+        const icons = { success: "✅", error: "❌", info: "⏳" };
+        const id = Date.now();
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.innerHTML = `
+            <span class="toast-icon">${icons[type]}</span>
+            <div class="toast-body">
+                <div class="toast-title">${title}</div>
+                <div class="toast-msg">${msg}</div>
+            </div>`;
+        document.getElementById("toast-wrap").appendChild(el);
+        setTimeout(() => el.remove(), 7000);
+    }
+</script>
+</body>
+</html>
